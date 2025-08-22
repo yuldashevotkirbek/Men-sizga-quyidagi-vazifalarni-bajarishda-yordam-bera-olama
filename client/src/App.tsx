@@ -1,0 +1,90 @@
+import { Canvas } from "@react-three/fiber";
+import { Suspense, useEffect } from "react";
+import { KeyboardControls } from "@react-three/drei";
+import { usePlatformer } from "./lib/stores/usePlatformer";
+import { useAudio } from "./lib/stores/useAudio";
+import GameScene from "./components/game/GameScene";
+import GameUI from "./components/game/GameUI";
+import "@fontsource/inter";
+
+// Define control keys for the game
+enum Controls {
+  forward = 'forward',
+  backward = 'backward',
+  left = 'left',
+  right = 'right',
+  jump = 'jump',
+  restart = 'restart'
+}
+
+const controls = [
+  { name: Controls.forward, keys: ["KeyW", "ArrowUp"] },
+  { name: Controls.backward, keys: ["KeyS", "ArrowDown"] },
+  { name: Controls.left, keys: ["KeyA", "ArrowLeft"] },
+  { name: Controls.right, keys: ["KeyD", "ArrowRight"] },
+  { name: Controls.jump, keys: ["Space"] },
+  { name: Controls.restart, keys: ["KeyR"] },
+];
+
+function App() {
+  const { gamePhase, initializeGame } = usePlatformer();
+  const { toggleMute } = useAudio();
+
+  useEffect(() => {
+    // Initialize the game when the app loads
+    initializeGame();
+    
+    // Setup audio
+    const backgroundMusic = new Audio("/sounds/background.mp3");
+    const hitSound = new Audio("/sounds/hit.mp3");
+    const successSound = new Audio("/sounds/success.mp3");
+    
+    backgroundMusic.loop = true;
+    backgroundMusic.volume = 0.3;
+    
+    // Note: Audio will be handled by the useAudio store when unmuted
+  }, [initializeGame]);
+
+  // Add keyboard listener for mute toggle
+  useEffect(() => {
+    const handleKeyPress = (event: KeyboardEvent) => {
+      if (event.key === 'm' || event.key === 'M') {
+        toggleMute();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyPress);
+    return () => window.removeEventListener('keydown', handleKeyPress);
+  }, [toggleMute]);
+
+  return (
+    <div style={{ width: '100vw', height: '100vh', position: 'relative', overflow: 'hidden' }}>
+      <KeyboardControls map={controls}>
+        <Canvas
+          shadows
+          camera={{
+            position: [0, 5, 10],
+            fov: 75,
+            near: 0.1,
+            far: 1000
+          }}
+          gl={{
+            antialias: true,
+            powerPreference: "high-performance"
+          }}
+        >
+          <color attach="background" args={["#87CEEB"]} />
+          
+          <Suspense fallback={null}>
+            <GameScene />
+          </Suspense>
+        </Canvas>
+        
+        <GameUI />
+      </KeyboardControls>
+    </div>
+  );
+}
+
+export default App;
+export { Controls };
