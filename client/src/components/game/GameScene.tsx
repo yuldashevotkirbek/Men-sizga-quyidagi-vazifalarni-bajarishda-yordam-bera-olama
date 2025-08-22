@@ -7,7 +7,15 @@ import Platform from "./Platform";
 import Lighting from "./Lighting";
 import { GAME_CONFIG } from "../../lib/gameConfig";
 
-export default function GameScene() {
+interface GameSceneProps {
+  mobileControls?: {
+    x: number;
+    z: number;
+  };
+  mobileJump?: boolean;
+}
+
+export default function GameScene({ mobileControls, mobileJump }: GameSceneProps) {
   const { camera } = useThree();
   const { playerPosition, platforms, gamePhase, startGame } = usePlatformer();
   const { playSuccess } = useAudio();
@@ -50,7 +58,7 @@ export default function GameScene() {
       </mesh>
 
       {/* Player */}
-      <Player />
+      <Player mobileControls={mobileControls} mobileJump={mobileJump} />
 
       {/* Platforms */}
       {platforms.map((platform: any, index: number) => (

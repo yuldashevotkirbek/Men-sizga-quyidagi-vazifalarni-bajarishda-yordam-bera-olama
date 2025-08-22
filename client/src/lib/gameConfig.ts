@@ -14,8 +14,8 @@ export const GAME_CONFIG = {
     gravity: -25
   },
   camera: {
-    offsetY: 5,
-    offsetZ: 10,
+    offsetY: window.innerWidth < 768 ? 6 : 5,  // Higher camera on mobile
+    offsetZ: window.innerWidth < 768 ? 12 : 10, // Further back on mobile
     followSpeed: 0.05
   }
 } as const;
